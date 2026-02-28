@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mecânica de Moto</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏍️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:#2a2a3a;--accent:#e8a020;--accent2:#ff6b35;--text:#e8e8f0;--text-muted:#7a7a9a;--green:#2ecc71;--red:#e74c3c;--blue:#3498db;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:16px;overflow-x:hidden;}
+  #loginScreen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(ellipse at 20% 50%,rgba(232,160,32,0.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(255,107,53,0.05) 0%,transparent 50%);}
+  .login-box{background:var(--surface);border:1px solid var(--border);padding:48px 40px;width:380px;position:relative;box-shadow:0 0 60px rgba(232,160,32,0.08);}
+  .login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent));}
+  .login-logo{text-align:center;margin-bottom:32px;}
+  .login-logo .icon{font-size:48px;margin-bottom:8px;}
+  .login-logo h1{font-family:'Bebas Neue';font-size:28px;letter-spacing:2px;color:var(--accent);line-height:1.1;}
+  .login-logo p{color:var(--text-muted);font-size:13px;letter-spacing:1px;}
+  .form-group{margin-bottom:20px;}
+  .form-group label{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+  .form-group input{width:100%;padding:12px 16px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani';font-size:15px;outline:none;transition:border-color 0.2s;}
+  .form-group input:focus{border-color:var(--accent);}
+  .btn-login{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;color:#000;font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;cursor:pointer;}
+  .login-error{color:var(--red);font-size:13px;text-align:center;margin-top:12px;display:none;}
+  #app{display:none;min-height:100vh;}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.4);}
+  .topbar-logo{font-family:'Bebas Neue';font-size:22px;color:var(--accent);letter-spacing:2px;white-space:nowrap;padding:16px 0;}
+  .topbar-logo span{color:var(--accent2);}
+  .nav-tabs{display:flex;gap:2px;flex:1;overflow-x:auto;}
+  .nav-tab{padding:18px 14px;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:var(--text-muted);white-space:nowrap;transition:all 0.2s;border:none;background:transparent;font-family:'Rajdhani';}
+  .nav-tab:hover{color:var(--text);}
+  .nav-tab.active{color:var(--accent);border-bottom:2px solid var(--accent);}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+  .topbar-date{font-size:12px;color:var(--text-muted);font-family:'Share Tech Mono';}
+  .btn-logout{padding:8px 14px;background:transparent;border:1px solid var(--border);color:var(--text-muted);font-family:'Rajdhani';font-size:12px;cursor:pointer;}
+  .btn-logout:hover{border-color:var(--red);color:var(--red);}
+  .page{display:none;padding:28px 32px;max-width:1400px;margin:0 auto;}
+  .page.active{display:block;}
+  .page-title{font-family:'Bebas Neue';font-size:32px;letter-spacing:3px;color:var(--accent);margin-bottom:4px;}
+  .page-sub{color:var(--text-muted);font-size:13px;letter-spacing:1px;margin-bottom:28px;}
+  .cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px;}
+  .card{background:var(--surface);border:1px solid var(--border);padding:20px 24px;position:relative;overflow:hidden;}
+  .card::after{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);}
+  .card.green::after{background:var(--green);}.card.red::after{background:var(--red);}.card.blue::after{background:var(--blue);}.card.orange::after{background:var(--accent2);}
+  .card-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;}
+  .card-value{font-family:'Bebas Neue';font-size:32px;color:var(--text);}
+  .card-value.money{color:var(--green);}.card-value.red{color:var(--red);}.card-value.blue{color:var(--blue);}
+  .table-wrap{background:var(--surface);border:1px solid var(--border);overflow:auto;}
+  table{width:100%;border-collapse:collapse;}
+  thead tr{background:var(--surface2);}
+  th{padding:12px 16px;text-align:left;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-weight:600;border-bottom:1px solid var(--border);}
+  td{padding:12px 16px;border-bottom:1px solid rgba(42,42,58,0.5);font-size:14px;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(232,160,32,0.03);}
+  .badge{display:inline-block;padding:3px 10px;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;border-radius:2px;}
+  .badge-green{background:rgba(46,204,113,0.15);color:var(--green);}.badge-red{background:rgba(231,76,60,0.15);color:var(--red);}.badge-yellow{background:rgba(232,160,32,0.15);color:var(--accent);}.badge-blue{background:rgba(52,152,219,0.15);color:var(--blue);}
+  .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px;}
+  .field label{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;}
+  .field input,.field select,.field textarea{width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani';font-size:14px;outline:none;transition:border-color 0.2s;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);}
+  .field select option{background:var(--bg);}
+  .field textarea{resize:vertical;min-height:80px;}
+  .btn{padding:10px 20px;border:none;cursor:pointer;font-family:'Rajdhani';font-size:13px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;transition:all 0.2s;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#000;}
+  .btn-primary:hover{opacity:0.85;}
+  .btn-secondary{background:transparent;border:1px solid var(--border);color:var(--text-muted);}
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+  .btn-danger{background:rgba(231,76,60,0.15);border:1px solid var(--red);color:var(--red);}
+  .btn-danger:hover{background:var(--red);color:#fff;}
+  .btn-success{background:rgba(46,204,113,0.15);border:1px solid var(--green);color:var(--green);}
+  .btn-success:hover{background:var(--green);color:#000;}
+  .btn-sm{padding:6px 12px;font-size:11px;}
+  .section{background:var(--surface);border:1px solid var(--border);padding:24px;margin-bottom:24px;}
+  .section-title{font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;color:var(--accent);margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--surface);border:1px solid var(--border);width:100%;max-width:650px;max-height:90vh;overflow-y:auto;position:relative;}
+  .modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));}
+  .modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .modal-header h3{font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;color:var(--accent);}
+  .modal-close{background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;}
+  .modal-close:hover{color:var(--red);}
+  .modal-body{padding:24px;}
+  .modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:12px;}
+  .receipt{background:#fff;color:#000;padding:40px;max-width:600px;margin:0 auto;font-family:'Rajdhani',sans-serif;}
+  .receipt-header{text-align:center;border-bottom:2px solid #000;padding-bottom:16px;margin-bottom:16px;}
+  .receipt-header h1{font-family:'Bebas Neue';font-size:36px;letter-spacing:2px;}
+  .receipt-header p{font-size:16px;color:#555;}
+  .receipt-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+  .receipt-info div{font-size:17px;}
+  .receipt-table{width:100%;border-collapse:collapse;margin-bottom:16px;}
+  .receipt-table th{background:#000;color:#fff;padding:10px 14px;text-align:left;font-size:15px;}
+  .receipt-table td{padding:10px 14px;border-bottom:1px solid #ddd;font-size:16px;}
+  .receipt-total{text-align:right;border-top:2px solid #000;padding-top:12px;}
+  .receipt-total .total-line{display:flex;justify-content:space-between;margin-bottom:4px;font-size:17px;}
+  .receipt-total .grand{font-family:'Bebas Neue';font-size:28px;}
+  .receipt-footer{text-align:center;margin-top:20px;font-size:15px;color:#777;border-top:1px solid #ddd;padding-top:12px;}
+  .progress-bar{background:var(--border);height:8px;border-radius:0;margin-top:8px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width 0.5s;}
+  .list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+  .list-item:last-child{border-bottom:none;}
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+  .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted);}
+  .empty-state .icon{font-size:48px;margin-bottom:12px;}
+  .client-card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:12px;transition:border-color 0.2s;}
+  .client-card:hover{border-color:var(--accent);}
+  .cc-name{font-family:'Bebas Neue';font-size:20px;letter-spacing:1px;}
+  .cc-plate{font-family:'Share Tech Mono';font-size:13px;background:var(--accent);color:#000;padding:3px 8px;font-weight:700;display:inline-block;margin-right:6px;margin-top:4px;}
+  .moto-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface2);border:1px solid var(--border);margin-bottom:6px;}
+  .ordem-card{background:var(--surface);border:1px solid var(--border);padding:16px 20px;margin-bottom:10px;transition:border-color 0.2s;}
+  .ordem-card:hover{border-color:var(--accent);}
+  .ordem-num{font-family:'Bebas Neue';font-size:18px;letter-spacing:2px;color:var(--accent);}
+  .payment-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;padding:16px;background:var(--surface2);border:1px solid var(--border);margin-bottom:16px;}
+  .payment-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;}
+  .payment-value{font-family:'Bebas Neue';font-size:24px;}
+  .payment-value.green{color:var(--green);}.payment-value.red{color:var(--red);}.payment-value.blue{color:var(--blue);}
+  #loadingOverlay{position:fixed;inset:0;background:rgba(10,10,15,0.85);z-index:2000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+  .loading-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading-text{font-family:'Bebas Neue';font-size:18px;letter-spacing:3px;color:var(--accent);}
+</style>
+</head>
+<body>
+<div id="loadingOverlay"><div class="loading-spinner"></div><div class="loading-text">Conectando...</div></div>
+<div id="loginScreen" style="display:none;">
+  <div class="login-box">
+    <div class="login-logo"><div class="icon">⚙️</div><h1>Mecânica<br>de Moto</h1><p>SISTEMA DE GESTÃO</p></div>
+    <div class="form-group"><label>Usuário</label><input type="text" id="loginUser" placeholder="Digite seu usuário" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="form-group"><label>Senha</label><input type="password" id="loginPass" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn-login" onclick="doLogin()">ENTRAR</button>
+    <div class="login-error" id="loginError">❌ Usuário ou senha incorretos</div>
+  </div>
+</div>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo"><span>MECÂNICA</span> DE MOTO</div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+      <button class="nav-tab" onclick="showPage('clientes',this)">👤 Clientes</button>
+      <button class="nav-tab" onclick="showPage('ordens',this)">📋 Ordens de Serviço</button>
+      <button class="nav-tab" onclick="showPage('servicos',this)">🔧 Serviços</button>
+      <button class="nav-tab" onclick="showPage('pagamentos',this)">💰 Pagamentos</button>
+      <button class="nav-tab" onclick="showPage('gastos',this)">📋 Gastos</button>
+      <button class="nav-tab" onclick="showPage('relatorios',this)">📄 Relatórios</button>
+    </nav>
+    <div class="topbar-right"><span class="topbar-date" id="topDate"></span><button class="btn-logout" onclick="doLogout()">SAIR</button></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px;">
+      <div class="page-title" style="margin-bottom:0">PAINEL PRINCIPAL</div>
+      <select id="dashMesSel" onchange="renderDashboard()" style="padding:8px 14px;background:var(--surface);border:1px solid var(--border);color:var(--accent);font-family:Rajdhani;font-size:14px;font-weight:700;outline:none;cursor:pointer;"></select>
+    </div>
+    <div class="page-sub">Visão geral da oficina</div>
+    <div class="cards-row" id="dashCards"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+      <div class="section"><div class="section-title">Últimos Clientes</div><div id="dashClientes"></div></div>
+      <div class="section"><div class="section-title">Contas em Aberto</div><div id="dashAberto"></div></div>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div class="page" id="page-clientes">
+    <div class="page-title">CLIENTES</div>
+    <div class="page-sub">Cada cliente pode ter múltiplas motos</div>
+    <div class="section">
+      <div class="section-title">Novo Cliente</div>
+      <div class="form-row">
+        <div class="field"><label>Nome do Cliente *</label><input type="text" id="cliNome" placeholder="Nome completo"></div>
+        <div class="field"><label>Telefone</label><input type="text" id="cliTel" placeholder="(00) 00000-0000"></div>
+        <div class="field"><label>Observações</label><input type="text" id="cliObs" placeholder="Informações adicionais"></div>
+      </div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">🏍️ Motos</div>
+        <div id="novoCliMotos"></div>
+        <button class="btn btn-secondary btn-sm" onclick="addMotoNovo()" style="margin-top:8px">+ Adicionar Moto</button>
+      </div>
+      <button class="btn btn-primary" onclick="addCliente()">+ CADASTRAR CLIENTE</button>
+    </div>
+    <div class="section">
+      <div class="section-title">Clientes Cadastrados</div>
+      <input type="text" id="cliSearch" placeholder="🔍 Buscar por nome ou placa..." oninput="renderClientes()" style="width:100%;padding:10px 14px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:Rajdhani;font-size:14px;outline:none;margin-bottom:16px;">
+      <div id="clientesList"></div>
+    </div>
+  </div>
+
+  <!-- ORDENS DE SERVIÇO -->
+  <div class="page" id="page-ordens">
+    <div class="page-title">ORDENS DE SERVIÇO</div>
+    <div class="page-sub">Cada atendimento é uma ordem separada — notas independentes</div>
+    <div class="section">
+      <div class="section-title">Nova Ordem de Serviço</div>
+      <div class="form-row">
+        <div class="field"><label>Cliente *</label><select id="osCliente" onchange="onOsClienteChange()"><option value="">Selecione...</option></select></div>
+        <div class="field"><label>Moto *</label><select id="osMoto"><option value="">Selecione o cliente...</option></select></div>
+        <div class="field"><label>Data de Abertura</label><input type="date" id="osData"></div>
+      </div>
+      <div class="form-row">
+        <div class="field" style="grid-column:1/-1"><label>Descrição / Título da Ordem *</label><input type="text" id="osDesc" placeholder="Ex: Revisão geral, Troca de motor, Manutenção preventiva..."></div>
+      </div>
+      <button class="btn btn-primary" onclick="addOrdem()">+ CRIAR ORDEM DE SERVIÇO</button>
+    </div>
+    <div class="section">
+      <div class="section-title">Ordens</div>
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <div class="field" style="min-width:220px"><label>Filtrar por Cliente</label><select id="osFiltroCliente" onchange="renderOrdens()"><option value="">Todos</option></select></div>
+        <div class="field" style="min-width:160px"><label>Status</label><select id="osFiltroStatus" onchange="renderOrdens()"><option value="">Todos</option><option value="aberta">Aberta</option><option value="finalizada">Finalizada</option></select></div>
+      </div>
+      <div id="ordensList"></div>
+    </div>
+  </div>
+
+  <!-- SERVICOS -->
+  <div class="page" id="page-servicos">
+    <div class="page-title">SERVIÇOS</div>
+    <div class="page-sub">Adicionar serviços a uma ordem de serviço</div>
+    <div class="section">
+      <div class="section-title">Adicionar Serviço</div>
+      <div class="form-row">
+        <div class="field"><label>Cliente *</label><select id="srvCliente" onchange="onSrvClienteChange()"><option value="">Selecione...</option></select></div>
+        <div class="field"><label>Ordem de Serviço *</label><select id="srvOrdem"><option value="">Selecione o cliente...</option></select></div>
+        <div class="field"><label>Data</label><input type="date" id="srvData"></div>
+      </div>
+      <div class="form-row"><div class="field" style="grid-column:1/-1"><label>Descrição do Serviço *</label><textarea id="srvDesc" placeholder="Descreva o serviço realizado..."></textarea></div></div>
+      <div class="form-row">
+        <div class="field"><label>Valor (R$) *</label><input type="number" id="srvValor" placeholder="0,00" min="0" step="0.01"></div>
+        <div class="field"><label>Peças Utilizadas</label><input type="text" id="srvPecas" placeholder="Rolamento, correia..."></div>
+        <div class="field"><label>Mecânico</label><input type="text" id="srvMecanico" placeholder="Nome do mecânico"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addServico()">+ ADICIONAR SERVIÇO</button>
+    </div>
+    <div class="section">
+      <div class="section-title">Todos os Serviços</div>
+      <div class="field" style="margin-bottom:16px"><label>Filtrar por Cliente</label><select id="srvFiltro" onchange="renderServicos()"><option value="">Todos</option></select></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Data</th><th>Cliente</th><th>Moto</th><th>OS</th><th>Serviço</th><th>Peças</th><th>Mecânico</th><th>Valor</th><th></th></tr></thead>
+        <tbody id="servicosTable"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- PAGAMENTOS -->
+  <div class="page" id="page-pagamentos">
+    <div class="page-title">PAGAMENTOS</div>
+    <div class="page-sub">Controle financeiro por ordem de serviço</div>
+    <div class="form-row" style="max-width:600px;margin-bottom:24px">
+      <div class="field"><label>Cliente</label><select id="pagCliente" onchange="onPagClienteChange()"><option value="">Selecione...</option></select></div>
+      <div class="field"><label>Ordem de Serviço</label><select id="pagOrdem" onchange="renderPagamento()"><option value="">Selecione o cliente...</option></select></div>
+    </div>
+    <div id="pagamentoArea"></div>
+  </div>
+
+  <!-- GASTOS -->
+  <div class="page" id="page-gastos">
+    <div class="page-title">GASTOS</div>
+    <div class="page-sub">Controle de despesas da oficina</div>
+    <div class="section">
+      <div class="section-title">Registrar Gasto</div>
+      <div class="form-row">
+        <div class="field"><label>Categoria</label><select id="gastoCateg"><option>Combustível</option><option>Peças</option><option>Funcionário</option><option>Aluguel</option><option>Energia Elétrica</option><option>Água</option><option>Ferramentas</option><option>Manutenção</option><option>Impostos</option><option>Outros</option></select></div>
+        <div class="field"><label>Descrição</label><input type="text" id="gastoDesc" placeholder="Descreva o gasto..."></div>
+        <div class="field"><label>Valor (R$)</label><input type="number" id="gastoValor" placeholder="0,00" min="0" step="0.01"></div>
+        <div class="field"><label>Data</label><input type="date" id="gastoData"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addGasto()">+ REGISTRAR GASTO</button>
+    </div>
+    <div class="cards-row" id="gastoCards"></div>
+    <div class="section">
+      <div class="section-title">Histórico de Gastos</div>
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <div class="field" style="min-width:200px"><label>Categoria</label><select id="gastoFiltro" onchange="renderGastos()"><option value="">Todas</option></select></div>
+        <div class="field" style="min-width:200px"><label>Mês</label><select id="gastoMes" onchange="renderGastos()"></select></div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th></th></tr></thead>
+        <tbody id="gastosTable"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- RELATORIOS -->
+  <div class="page" id="page-relatorios">
+    <div class="page-title">RELATÓRIOS</div>
+    <div class="page-sub">Imprimir nota por ordem de serviço</div>
+    <div class="section">
+      <div class="section-title">Gerar Nota</div>
+      <div class="form-row" style="max-width:700px">
+        <div class="field"><label>Cliente</label><select id="relCliente" onchange="onRelClienteChange()"><option value="">Selecione...</option></select></div>
+        <div class="field"><label>Ordem de Serviço</label><select id="relOrdem" onchange="previewNota()"><option value="">Selecione o cliente...</option></select></div>
+      </div>
+      <button class="btn btn-primary" onclick="imprimirNota()">🖨️ IMPRIMIR NOTA</button>
+    </div>
+    <div id="notaPreview"></div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR SERVIÇO -->
+<div class="modal-overlay" id="modalEditServico">
+  <div class="modal">
+    <div class="modal-header"><h3>EDITAR SERVIÇO</h3><button class="modal-close" onclick="closeModal('modalEditServico')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editSrvId">
+      <div class="form-row"><div class="field" style="grid-column:1/-1"><label>Descrição</label><textarea id="editSrvDesc"></textarea></div></div>
+      <div class="form-row">
+        <div class="field"><label>Valor (R$)</label><input type="number" id="editSrvValor" step="0.01"></div>
+        <div class="field"><label>Peças</label><input type="text" id="editSrvPecas"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalEditServico')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditServico()">SALVAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR CLIENTE -->
+<div class="modal-overlay" id="modalEditCliente">
+  <div class="modal">
+    <div class="modal-header"><h3>EDITAR CLIENTE</h3><button class="modal-close" onclick="closeModal('modalEditCliente')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="editCliId">
+      <div class="form-row">
+        <div class="field"><label>Nome</label><input type="text" id="editCliNome"></div>
+        <div class="field"><label>Telefone</label><input type="text" id="editCliTel"></div>
+      </div>
+      <div class="form-row"><div class="field" style="grid-column:1/-1"><label>Observações</label><input type="text" id="editCliObs"></div></div>
+      <div style="margin-top:16px">
+        <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px">🏍️ Motos</div>
+        <div id="editCliMotos"></div>
+        <button class="btn btn-secondary btn-sm" onclick="addMotoEdit()" style="margin-top:8px">+ Adicionar Moto</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalEditCliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditCliente()">SALVAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-analytics.js";
+  import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+  const firebaseConfig = {
+    apiKey:"AIzaSyAjPJO8tpmBAsBIi5NBY3gNJ-I4xdEyo7Y",
+    authDomain:"oficina-mecanica-de-moto.firebaseapp.com",
+    databaseURL:"https://oficina-mecanica-de-moto-default-rtdb.firebaseio.com",
+    projectId:"oficina-mecanica-de-moto",
+    storageBucket:"oficina-mecanica-de-moto.firebasestorage.app",
+    messagingSenderId:"599814445608",
+    appId:"1:599814445608:web:f4924a454173fa7e34331d",
+    measurementId:"G-8DV311FYCF"
+  };
+  const app = initializeApp(firebaseConfig);
+  getAnalytics(app);
+  const db = getDatabase(app);
+  window.data = { clientes:[], servicos:[], pagamentos:[], gastos:[], ordens:[] };
+  function objToArr(obj){ return obj ? Object.values(obj) : []; }
+  window.fbSaveCliente   = c   => set(ref(db,'clientes/'+c.id), c);
+  window.fbDeleteCliente = id  => remove(ref(db,'clientes/'+id));
+  window.fbSaveServico   = s   => set(ref(db,'servicos/'+s.id), s);
+  window.fbDeleteServico = id  => remove(ref(db,'servicos/'+id));
+  window.fbSavePagamento = p   => set(ref(db,'pagamentos/'+p.ordemId), p);
+  window.fbDeletePagamento=id  => remove(ref(db,'pagamentos/'+id));
+  window.fbSaveGasto     = g   => set(ref(db,'gastos/'+g.id), g);
+  window.fbDeleteGasto   = id  => remove(ref(db,'gastos/'+id));
+  window.fbSaveOrdem     = o   => set(ref(db,'ordens/'+o.id), o);
+  window.fbDeleteOrdem   = id  => remove(ref(db,'ordens/'+id));
+  let ready={clientes:false,servicos:false,pagamentos:false,gastos:false,ordens:false}, loaded=false;
+  function checkReady(){
+    if(loaded||!Object.values(ready).every(v=>v))return;
+    loaded=true;
+    document.getElementById('loadingOverlay').style.display='none';
+    document.getElementById('loginScreen').style.display='flex';
+  }
+  function isAppOpen(){ return document.getElementById('app').style.display!=='none'; }
+  function renderAll() {
+    if (!isAppOpen()) return;
+    renderDashboard();
+    renderClientes();
+    refreshSelects();
+    renderOrdens();
+    renderServicos();
+    renderGastos();
+    renderGastoCards();
+    renderGastoFiltros();
+    const po = document.getElementById('pagOrdem');
+    if (po && po.value) renderPagamento();
+    const ro = document.getElementById('relOrdem');
+    if (ro && ro.value) previewNota();
+  }
+
+  onValue(ref(db,'clientes'),  s=>{ window.data.clientes =objToArr(s.val()); ready.clientes =true; checkReady(); renderAll(); });
+  onValue(ref(db,'servicos'),  s=>{ window.data.servicos =objToArr(s.val()); ready.servicos =true; checkReady(); renderAll(); });
+  onValue(ref(db,'pagamentos'),s=>{ window.data.pagamentos=objToArr(s.val()); ready.pagamentos=true; checkReady(); renderAll(); });
+  onValue(ref(db,'gastos'),    s=>{ window.data.gastos   =objToArr(s.val()); ready.gastos   =true; checkReady(); renderAll(); });
+  onValue(ref(db,'ordens'),    s=>{ window.data.ordens   =objToArr(s.val()); ready.ordens   =true; checkReady(); renderAll(); });
+</script>
+
+<script>
+  function uid(){ return Date.now()+Math.random().toString(36).substr(2,5); }
+  function fmt(n){ return 'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function today(){ return new Date().toISOString().split('T')[0]; }
+
+  // LOGIN
+  function doLogin(){
+    if(document.getElementById('loginUser').value.trim()==='gabriel'&&document.getElementById('loginPass').value==='lovemall1'){
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('app').style.display='block';
+      initApp();
+    } else { document.getElementById('loginError').style.display='block'; }
+  }
+  function doLogout(){
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('app').style.display='none';
+    document.getElementById('loginUser').value='';
+    document.getElementById('loginPass').value='';
+  }
+
+  function showPage(id,btn){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    btn.classList.add('active');
+    refreshSelects();
+    if(id==='dashboard') renderDashboard();
+    if(id==='ordens') renderOrdens();
+    if(id==='servicos') renderServicos();
+    if(id==='gastos'){renderGastos();renderGastoCards();renderGastoFiltros();}
+  }
+
+  function initApp(){
+    document.getElementById('topDate').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+    document.getElementById('srvData').value=today();
+    document.getElementById('gastoData').value=today();
+    document.getElementById('osData').value=today();
+    renderDashboard(); renderClientes(); refreshSelects(); renderServicos(); renderOrdens();
+    renderGastos(); renderGastoCards(); renderGastoFiltros();
+  }
+
+  // SELECTS
+  function refreshSelects(){
+    ['srvCliente','srvFiltro','osCliente','osFiltroCliente','pagCliente','relCliente'].forEach(sid=>{
+      const sel=document.getElementById(sid); if(!sel)return;
+      const v=sel.value;
+      sel.innerHTML=['srvFiltro','osFiltroCliente'].includes(sid)?'<option value="">Todos</option>':'<option value="">Selecione...</option>';
+      data.clientes.forEach(c=>sel.innerHTML+=`<option value="${c.id}">${c.nome}</option>`);
+      sel.value=v;
+    });
+  }
+  function getMotos(cliId){ const c=data.clientes.find(x=>x.id===cliId); return c?c.motos||[]:[];}
+  function getOrdensAbertas(cliId){ return data.ordens.filter(o=>o.clienteId===cliId&&o.status==='aberta'); }
+  function getTodasOrdens(cliId){ return data.ordens.filter(o=>o.clienteId===cliId); }
+
+  function fillMotoSelect(selId,cliId){
+    const sel=document.getElementById(selId); if(!sel)return;
+    const motos=getMotos(cliId);
+    sel.innerHTML=motos.length?'<option value="">Selecione a moto...</option>':'<option value="">Nenhuma moto</option>';
+    motos.forEach(car=>sel.innerHTML+=`<option value="${car.id}">${car.modelo} — ${car.placa}</option>`);
+  }
+  function fillOrdemSelect(selId,cliId,apenasAbertas=true){
+    const sel=document.getElementById(selId); if(!sel)return;
+    const ordens=apenasAbertas?getOrdensAbertas(cliId):getTodasOrdens(cliId);
+    sel.innerHTML=ordens.length?'<option value="">Selecione a ordem...</option>':'<option value="">Nenhuma ordem</option>';
+    ordens.forEach(o=>{
+      const car=getMotos(cliId).find(x=>x.id===o.motoId);
+      sel.innerHTML+=`<option value="${o.id}">OS#${o.num} — ${o.desc} (${car?car.placa:'?'})</option>`;
+    });
+  }
+
+  function onOsClienteChange(){ fillMotoSelect('osMoto',document.getElementById('osCliente').value); }
+  function onSrvClienteChange(){ fillOrdemSelect('srvOrdem',document.getElementById('srvCliente').value,true); }
+  function onPagClienteChange(){ fillOrdemSelect('pagOrdem',document.getElementById('pagCliente').value,false); document.getElementById('pagamentoArea').innerHTML=''; }
+  function onRelClienteChange(){ fillOrdemSelect('relOrdem',document.getElementById('relCliente').value,false); document.getElementById('notaPreview').innerHTML=''; }
+
+  // DASHBOARD
+  function populateDashMesSel(){
+    const sel=document.getElementById('dashMesSel'); if(!sel)return;
+    const curr=sel.value; sel.innerHTML='';
+    const now=new Date();
+    for(let i=0;i<24;i++){
+      const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+      const val=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+      const lbl=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+      const opt=document.createElement('option'); opt.value=val;
+      opt.textContent=lbl.charAt(0).toUpperCase()+lbl.slice(1)+(i===0?' (atual)':'');
+      sel.appendChild(opt);
+    }
+    if(curr)sel.value=curr;
+  }
+  function renderDashboard(){
+    populateDashMesSel();
+    const sel=document.getElementById('dashMesSel'); const sv=sel?sel.value:'';
+    let mes,ano;
+    if(sv){const p=sv.split('-');ano=parseInt(p[0]);mes=parseInt(p[1])-1;}
+    else{mes=new Date().getMonth();ano=new Date().getFullYear();}
+    const totalMes=data.pagamentos.reduce((a,pag)=>{
+      if(!pag.historico)return a;
+      return a+pag.historico.filter(h=>{const d=new Date(h.data+'T12:00');return d.getMonth()===mes&&d.getFullYear()===ano;}).reduce((s,h)=>s+Number(h.valor),0);
+    },0);
+    const totalGeral=data.servicos.filter(s=>{const d=new Date((s.data||today())+'T12:00');return d.getMonth()===mes&&d.getFullYear()===ano;}).reduce((a,s)=>a+Number(s.valor),0);
+    const totalGastosMes=data.gastos.filter(g=>{const d=new Date(g.data+'T12:00');return d.getMonth()===mes&&d.getFullYear()===ano;}).reduce((a,g)=>a+Number(g.valor),0);
+    const lucroMes=totalMes-totalGastosMes;
+    let totalDevendo=0;
+    data.ordens.forEach(o=>{
+      const tot=data.servicos.filter(s=>s.ordemId===o.id).reduce((a,s)=>a+Number(s.valor),0);
+      const pag=data.pagamentos.find(p=>p.ordemId===o.id);
+      totalDevendo+=Math.max(0,tot-(pag?Number(pag.pago):0));
+    });
+    const mesLabel=sel?sel.options[sel.selectedIndex]?.text.replace(' (atual)',''):'';
+    document.getElementById('dashCards').innerHTML=`
+      <div class="card"><div class="card-label">Faturamento — ${mesLabel}</div><div class="card-value money">${fmt(totalMes)}</div></div>
+      <div class="card green"><div class="card-label">Lucro — ${mesLabel}</div><div class="card-value ${lucroMes>=0?'money':'red'}">${fmt(lucroMes)}</div></div>
+      <div class="card red"><div class="card-label">Gastos — ${mesLabel}</div><div class="card-value red">${fmt(totalGastosMes)}</div></div>
+      <div class="card blue"><div class="card-label">Serviços — ${mesLabel}</div><div class="card-value blue">${fmt(totalGeral)}</div></div>
+      <div class="card"><div class="card-label">Clientes</div><div class="card-value">${data.clientes.length}</div></div>
+      <div class="card orange"><div class="card-label">A Receber</div><div class="card-value" style="color:var(--accent)">${fmt(totalDevendo)}</div></div>`;
+    const lastCli=[...data.clientes].reverse().slice(0,5);
+    document.getElementById('dashClientes').innerHTML=lastCli.length?lastCli.map(c=>{
+      const ordens=data.ordens.filter(o=>o.clienteId===c.id);
+      const t=data.servicos.filter(s=>ordens.some(o=>o.id===s.ordemId)).reduce((a,s)=>a+Number(s.valor),0);
+      const motos=(c.motos||[]).map(x=>x.placa).join(', ')||'—';
+      return `<div class="list-item"><div><div style="font-weight:700">${c.nome}</div><div style="font-size:12px;color:var(--text-muted)">🏍️ ${motos}</div></div><div style="color:var(--green);font-weight:700">${fmt(t)}</div></div>`;
+    }).join(''):'<div class="empty-state"><p>Nenhum cliente</p></div>';
+    const emAberto=data.ordens.filter(o=>{
+      const tot=data.servicos.filter(s=>s.ordemId===o.id).reduce((a,s)=>a+Number(s.valor),0);
+      const pag=data.pagamentos.find(p=>p.ordemId===o.id);
+      return tot-(pag?Number(pag.pago):0)>0;
+    });
+    document.getElementById('dashAberto').innerHTML=emAberto.length?emAberto.map(o=>{
+      const c=data.clientes.find(x=>x.id===o.clienteId);
+      const car=(c?.motos||[]).find(x=>x.id===o.motoId);
+      const tot=data.servicos.filter(s=>s.ordemId===o.id).reduce((a,s)=>a+Number(s.valor),0);
+      const pag=data.pagamentos.find(p=>p.ordemId===o.id);
+      const pago=pag?Number(pag.pago):0; const dev=tot-pago; const pct=tot>0?pago/tot*100:0;
+      return `<div class="list-item" style="flex-direction:column;align-items:flex-start;">
+        <div style="display:flex;justify-content:space-between;width:100%"><div><span style="font-weight:700">${c?c.nome:'?'}</span> <span style="font-size:12px;color:var(--text-muted)">OS#${o.num} ${car?'· '+car.placa:''}</span></div><div style="color:var(--red);font-weight:700">${fmt(dev)}</div></div>
+        <div class="progress-bar" style="width:100%"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${pct.toFixed(0)}% pago</div>
+      </div>`;
+    }).join(''):'<div class="empty-state"><p>Nenhuma conta em aberto 🎉</p></div>';
+  }
+
+  // CARROS FORM
+  let novoMotos=[{id:uid(),modelo:'',placa:'',ano:''}];
+  function renderNovoMotos(){
+    document.getElementById('novoCliMotos').innerHTML=novoMotos.map((car,i)=>`
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:8px;align-items:end">
+        <div class="field"><label>Modelo</label><input value="${car.modelo}" oninput="novoMotos[${i}].modelo=this.value" placeholder="Honda CG 160"></div>
+        <div class="field"><label>Placa</label><input value="${car.placa}" oninput="novoMotos[${i}].placa=this.value.toUpperCase();this.value=this.value.toUpperCase()" placeholder="ABC-1234"></div>
+        <div class="field"><label>Ano</label><input value="${car.ano}" oninput="novoMotos[${i}].ano=this.value" placeholder="2022"></div>
+        <button class="btn btn-danger btn-sm" onclick="removeMotoNovo(${i})" style="height:38px" ${novoMotos.length===1?'disabled':''}>✕</button>
+      </div>`).join('');
+  }
+  function addMotoNovo(){novoMotos.push({id:uid(),modelo:'',placa:'',ano:''});renderNovoMotos();}
+  function removeMotoNovo(i){if(novoMotos.length>1){novoMotos.splice(i,1);renderNovoMotos();}}
+  renderNovoMotos();
+
+  // CLIENTES
+  function addCliente(){
+    const nome=document.getElementById('cliNome').value.trim();
+    if(!nome){alert('Preencha o nome!');return;}
+    const motos=novoMotos.filter(c=>c.modelo&&c.placa);
+    if(!motos.length){alert('Adicione pelo menos uma moto com modelo e placa!');return;}
+    fbSaveCliente({id:uid(),nome,tel:document.getElementById('cliTel').value,obs:document.getElementById('cliObs').value,motos,created:today()});
+    ['cliNome','cliTel','cliObs'].forEach(id=>document.getElementById(id).value='');
+    novoMotos=[{id:uid(),modelo:'',placa:'',ano:''}]; renderNovoMotos();
+  }
+  function renderClientes(){
+    const q=(document.getElementById('cliSearch')?.value||'').toLowerCase();
+    const list=data.clientes.filter(c=>!q||c.nome.toLowerCase().includes(q)||(c.motos||[]).some(x=>x.placa.toLowerCase().includes(q)||x.modelo.toLowerCase().includes(q)));
+    const el=document.getElementById('clientesList');
+    if(!list.length){el.innerHTML='<div class="empty-state"><div class="icon">👤</div><p>Nenhum cliente encontrado</p></div>';return;}
+    el.innerHTML=list.map(c=>{
+      const ordens=data.ordens.filter(o=>o.clienteId===c.id);
+      const total=data.servicos.filter(s=>ordens.some(o=>o.id===s.ordemId)).reduce((a,s)=>a+Number(s.valor),0);
+      const pago=ordens.reduce((a,o)=>{const p=data.pagamentos.find(x=>x.ordemId===o.id);return a+(p?Number(p.pago):0);},0);
+      const devendo=Math.max(0,total-pago);
+      const motos=c.motos||[];
+      return `<div class="client-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
+          <div><div class="cc-name">${c.nome}</div>${c.tel?`<div style="font-size:12px;color:var(--text-muted);margin-top:2px">📞 ${c.tel}</div>`:''}${c.obs?`<div style="font-size:12px;color:var(--text-muted);margin-top:2px">📝 ${c.obs}</div>`:''}</div>
+          <div style="text-align:right"><div style="font-size:13px;color:var(--text-muted)">Total serviços</div><div style="font-family:Bebas Neue;font-size:22px;color:var(--green)">${fmt(total)}</div>${devendo>0?`<div style="font-size:12px;color:var(--red)">Devendo: ${fmt(devendo)}</div>`:'<span class="badge badge-green">Em dia</span>'}</div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px">🏍️ Motos (${motos.length})</div>
+          ${motos.map(car=>`<div class="moto-item"><div style="display:flex;align-items:center;gap:10px"><span class="cc-plate">${car.placa}</span><span style="font-size:13px">${car.modelo}${car.ano?' · '+car.ano:''}</span></div></div>`).join('')}
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="editCliente('${c.id}')">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="delCliente('${c.id}')">🗑️ Excluir</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  let editMotos=[];
+  function editCliente(id){
+    const c=data.clientes.find(x=>x.id===id);
+    document.getElementById('editCliId').value=id;
+    document.getElementById('editCliNome').value=c.nome;
+    document.getElementById('editCliTel').value=c.tel||'';
+    document.getElementById('editCliObs').value=c.obs||'';
+    editMotos=JSON.parse(JSON.stringify(c.motos||[]));
+    if(!editMotos.length)editMotos.push({id:uid(),modelo:'',placa:'',ano:''});
+    renderEditMotos(); openModal('modalEditCliente');
+  }
+  function renderEditMotos(){
+    document.getElementById('editCliMotos').innerHTML=editMotos.map((car,i)=>`
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin-bottom:8px;align-items:end">
+        <div class="field"><label>Modelo</label><input value="${car.modelo}" oninput="editMotos[${i}].modelo=this.value" placeholder="Honda CG 160"></div>
+        <div class="field"><label>Placa</label><input value="${car.placa}" oninput="editMotos[${i}].placa=this.value.toUpperCase();this.value=this.value.toUpperCase()" placeholder="ABC-1234"></div>
+        <div class="field"><label>Ano</label><input value="${car.ano||''}" oninput="editMotos[${i}].ano=this.value" placeholder="2022"></div>
+        <button class="btn btn-danger btn-sm" onclick="removeMotoEdit(${i})" style="height:38px" ${editMotos.length===1?'disabled':''}>✕</button>
+      </div>`).join('');
+  }
+  function addMotoEdit(){editMotos.push({id:uid(),modelo:'',placa:'',ano:''});renderEditMotos();}
+  function removeMotoEdit(i){if(editMotos.length>1){editMotos.splice(i,1);renderEditMotos();}}
+  function saveEditCliente(){
+    const id=document.getElementById('editCliId').value;
+    const c=data.clientes.find(x=>x.id===id);
+    c.nome=document.getElementById('editCliNome').value;
+    c.tel=document.getElementById('editCliTel').value;
+    c.obs=document.getElementById('editCliObs').value;
+    c.motos=editMotos.filter(x=>x.modelo&&x.placa);
+    fbSaveCliente(c); closeModal('modalEditCliente');
+  }
+  function delCliente(id){
+    if(!confirm('Excluir este cliente e todos os seus dados?'))return;
+    const ordens=data.ordens.filter(o=>o.clienteId===id);
+    ordens.forEach(o=>{ data.servicos.filter(s=>s.ordemId===o.id).forEach(s=>fbDeleteServico(s.id)); fbDeletePagamento(o.id); fbDeleteOrdem(o.id); });
+    fbDeleteCliente(id);
+  }
+
+  // ORDENS
+  function getNextNum(){ return data.ordens.length?Math.max(...data.ordens.map(o=>o.num||0))+1:1; }
+  function addOrdem(){
+    const cliId=document.getElementById('osCliente').value;
+    const motoId=document.getElementById('osMoto').value;
+    const desc=document.getElementById('osDesc').value.trim();
+    if(!cliId||!motoId||!desc){alert('Preencha cliente, moto e descrição!');return;}
+    fbSaveOrdem({id:uid(),num:getNextNum(),clienteId:cliId,motoId,desc,data:document.getElementById('osData').value,status:'aberta',created:today()});
+    document.getElementById('osDesc').value='';
+    document.getElementById('osCliente').value='';
+    document.getElementById('osMoto').innerHTML='<option value="">Selecione o cliente...</option>';
+  }
+  function renderOrdens(){
+    const fc=document.getElementById('osFiltroCliente')?.value||'';
+    const fs=document.getElementById('osFiltroStatus')?.value||'';
+    let list=data.ordens.filter(o=>(!fc||o.clienteId===fc)&&(!fs||o.status===fs));
+    list.sort((a,b)=>(b.num||0)-(a.num||0));
+    const el=document.getElementById('ordensList');
+    if(!list.length){el.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>Nenhuma ordem encontrada</p></div>';return;}
+    el.innerHTML=list.map(o=>{
+      const c=data.clientes.find(x=>x.id===o.clienteId);
+      const car=(c?.motos||[]).find(x=>x.id===o.motoId);
+      const srvs=data.servicos.filter(s=>s.ordemId===o.id);
+      const tot=srvs.reduce((a,s)=>a+Number(s.valor),0);
+      const pag=data.pagamentos.find(p=>p.ordemId===o.id);
+      const pago=pag?Number(pag.pago):0; const dev=Math.max(0,tot-pago);
+      const sbadge=o.status==='finalizada'?'badge-green':'badge-yellow';
+      return `<div class="ordem-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <div><span class="ordem-num">OS #${o.num}</span><span class="badge ${sbadge}" style="margin-left:10px">${o.status==='finalizada'?'Finalizada':'Aberta'}</span></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${o.status==='aberta'?`<button class="btn btn-success btn-sm" onclick="finalizarOrdem('${o.id}')">✓ Finalizar</button>`:`<button class="btn btn-secondary btn-sm" onclick="reabrirOrdem('${o.id}')">↩ Reabrir</button>`}
+            <button class="btn btn-danger btn-sm" onclick="delOrdem('${o.id}')">🗑️</button>
+          </div>
+        </div>
+        <div style="margin-top:6px;font-size:15px;font-weight:700;color:var(--text)">${o.desc}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">👤 ${c?c.nome:'?'} &nbsp;|&nbsp; 🏍️ ${car?car.modelo+' — '+car.placa:'?'} &nbsp;|&nbsp; 📅 ${o.data||'—'}</div>
+        <div style="margin-top:10px;display:flex;gap:20px;flex-wrap:wrap">
+          <div><div style="font-size:11px;color:var(--text-muted)">TOTAL</div><div style="font-family:Bebas Neue;font-size:20px;color:var(--blue)">${fmt(tot)}</div></div>
+          <div><div style="font-size:11px;color:var(--text-muted)">PAGO</div><div style="font-family:Bebas Neue;font-size:20px;color:var(--green)">${fmt(pago)}</div></div>
+          <div><div style="font-size:11px;color:var(--text-muted)">DEVENDO</div><div style="font-family:Bebas Neue;font-size:20px;color:${dev>0?'var(--red)':'var(--green)'}">${fmt(dev)}</div></div>
+          <div><div style="font-size:11px;color:var(--text-muted)">ITENS</div><div style="font-family:Bebas Neue;font-size:20px">${srvs.length}</div></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  function finalizarOrdem(id){if(!confirm('Finalizar esta ordem?'))return; const o=data.ordens.find(x=>x.id===id); o.status='finalizada'; fbSaveOrdem(o);}
+  function reabrirOrdem(id){const o=data.ordens.find(x=>x.id===id); o.status='aberta'; fbSaveOrdem(o);}
+  function delOrdem(id){
+    if(!confirm('Excluir esta ordem e todos os serviços?'))return;
+    data.servicos.filter(s=>s.ordemId===id).forEach(s=>fbDeleteServico(s.id));
+    fbDeletePagamento(id); fbDeleteOrdem(id);
+  }
+
+  // SERVICOS
+  function addServico(){
+    const cliId=document.getElementById('srvCliente').value;
+    const ordemId=document.getElementById('srvOrdem').value;
+    const desc=document.getElementById('srvDesc').value.trim();
+    const valor=document.getElementById('srvValor').value;
+    if(!cliId||!ordemId||!desc||!valor){alert('Preencha cliente, ordem, serviço e valor!');return;}
+    fbSaveServico({id:uid(),clienteId:cliId,ordemId,desc,valor:Number(valor),data:document.getElementById('srvData').value,pecas:document.getElementById('srvPecas').value,mecanico:document.getElementById('srvMecanico').value});
+    ['srvDesc','srvValor','srvPecas','srvMecanico'].forEach(id=>document.getElementById(id).value='');
+  }
+  function renderServicos(){
+    const filtro=document.getElementById('srvFiltro')?.value||'';
+    const list=data.servicos.filter(s=>!filtro||s.clienteId===filtro);
+    const tbody=document.getElementById('servicosTable');
+    if(!list.length){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted)">Nenhum serviço</td></tr>';return;}
+    tbody.innerHTML=list.map(s=>{
+      const c=data.clientes.find(x=>x.id===s.clienteId);
+      const o=data.ordens.find(x=>x.id===s.ordemId);
+      const car=(c?.motos||[]).find(x=>x.id===o?.motoId);
+      return `<tr>
+        <td><span style="font-family:Share Tech Mono;font-size:12px">${s.data||'-'}</span></td>
+        <td>${c?c.nome:'—'}</td>
+        <td>${car?`<span style="background:var(--accent);color:#000;padding:2px 8px;font-size:11px;font-weight:700;font-family:Share Tech Mono">${car.placa}</span> <span style="font-size:12px;color:var(--text-muted)">${car.modelo}</span>`:'—'}</td>
+        <td><span class="badge badge-blue">OS#${o?o.num:'?'}</span></td>
+        <td style="max-width:180px">${s.desc}</td>
+        <td style="font-size:12px;color:var(--text-muted)">${s.pecas||'—'}</td>
+        <td style="font-size:12px">${s.mecanico||'—'}</td>
+        <td style="color:var(--green);font-weight:700">${fmt(s.valor)}</td>
+        <td><button class="btn btn-secondary btn-sm" onclick="editServico('${s.id}')">✏️</button> <button class="btn btn-danger btn-sm" onclick="delServico('${s.id}')">🗑️</button></td>
+      </tr>`;
+    }).join('');
+  }
+  function editServico(id){
+    const s=data.servicos.find(x=>x.id===id);
+    document.getElementById('editSrvId').value=id;
+    document.getElementById('editSrvDesc').value=s.desc;
+    document.getElementById('editSrvValor').value=s.valor;
+    document.getElementById('editSrvPecas').value=s.pecas||'';
+    openModal('modalEditServico');
+  }
+  function saveEditServico(){
+    const id=document.getElementById('editSrvId').value;
+    const s=data.servicos.find(x=>x.id===id);
+    s.desc=document.getElementById('editSrvDesc').value;
+    s.valor=Number(document.getElementById('editSrvValor').value);
+    s.pecas=document.getElementById('editSrvPecas').value;
+    fbSaveServico(s); closeModal('modalEditServico');
+  }
+  function delServico(id){if(!confirm('Excluir serviço?'))return; fbDeleteServico(id);}
+
+  // PAGAMENTOS
+  function renderPagamento(){
+    const ordemId=document.getElementById('pagOrdem').value;
+    const area=document.getElementById('pagamentoArea');
+    if(!ordemId){area.innerHTML='';return;}
+    const o=data.ordens.find(x=>x.id===ordemId);
+    const c=data.clientes.find(x=>x.id===o?.clienteId);
+    const car=(c?.motos||[]).find(x=>x.id===o?.motoId);
+    const servs=data.servicos.filter(s=>s.ordemId===ordemId);
+    const total=servs.reduce((a,s)=>a+Number(s.valor),0);
+    let pag=data.pagamentos.find(p=>p.ordemId===ordemId);
+    if(!pag)pag={ordemId,pago:0,historico:[]};
+    const pago=Number(pag.pago||0); const devendo=Math.max(0,total-pago);
+    const status=devendo<=0?'QUITADO':pago===0?'PENDENTE':'PARCIAL';
+    const sc=devendo<=0?'badge-green':pago===0?'badge-red':'badge-yellow';
+    area.innerHTML=`
+      <div class="section">
+        <div class="section-title">OS #${o.num} — ${o.desc}</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">👤 ${c?c.nome:'?'} &nbsp;|&nbsp; 🏍️ ${car?car.modelo+' — '+car.placa:'?'}</div>
+        <div class="payment-row">
+          <div><div class="payment-label">Total</div><div class="payment-value blue">${fmt(total)}</div></div>
+          <div><div class="payment-label">Pago</div><div class="payment-value green">${fmt(pago)}</div></div>
+          <div><div class="payment-label">Devendo</div><div class="payment-value ${devendo>0?'red':'green'}">${fmt(devendo)}</div></div>
+        </div>
+        <div style="margin-bottom:16px"><span class="badge ${sc}">${status}</span>
+          ${total>0?`<div class="progress-bar" style="margin-top:12px"><div class="progress-fill" style="width:${Math.min(100,pago/total*100)}%"></div></div><div style="font-size:12px;color:var(--text-muted);margin-top:4px">${Math.min(100,pago/total*100).toFixed(1)}% pago</div>`:''}
+        </div>
+        <div class="form-row" style="max-width:500px">
+          <div class="field"><label>Valor Recebido (R$)</label><input type="number" id="pagValor" placeholder="0,00" step="0.01" min="0"></div>
+          <div class="field"><label>Forma</label><select id="pagForma"><option>Dinheiro</option><option>PIX</option><option>Cartão Débito</option><option>Cartão Crédito</option><option>Cheque</option><option>Transferência</option></select></div>
+          <div class="field" style="align-self:flex-end"><button class="btn btn-success" onclick="registrarPagamento('${ordemId}')">💰 REGISTRAR</button></div>
+        </div>
+        ${pag.historico&&pag.historico.length?`<div style="margin-top:20px"><div class="section-title" style="font-size:14px">Histórico</div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Forma</th><th></th></tr></thead><tbody>${pag.historico.map((h,i)=>`<tr><td>${h.data}</td><td style="color:var(--green)">${fmt(h.valor)}</td><td>${h.forma}</td><td><button class="btn btn-danger btn-sm" onclick="delEntradaPag('${ordemId}',${i})">🗑️</button></td></tr>`).join('')}</tbody></table></div></div>`:''}
+      </div>
+      <div class="section"><div class="section-title">Serviços desta Ordem</div>
+        <div class="table-wrap"><table><thead><tr><th>Data</th><th>Serviço</th><th>Peças</th><th>Mecânico</th><th>Valor</th></tr></thead>
+        <tbody>${servs.length?servs.map(s=>`<tr><td>${s.data||'—'}</td><td>${s.desc}</td><td>${s.pecas||'—'}</td><td>${s.mecanico||'—'}</td><td style="color:var(--green)">${fmt(s.valor)}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted)">Nenhum serviço</td></tr>'}</tbody></table></div>
+      </div>`;
+  }
+  function registrarPagamento(ordemId){
+    const valor=Number(document.getElementById('pagValor').value);
+    const forma=document.getElementById('pagForma').value;
+    if(!valor||valor<=0){alert('Informe o valor!');return;}
+    let pag=data.pagamentos.find(p=>p.ordemId===ordemId);
+    if(!pag)pag={ordemId,pago:0,historico:[]};
+    pag.pago=(Number(pag.pago)||0)+valor;
+    if(!pag.historico)pag.historico=[];
+    pag.historico.push({data:today(),valor,forma});
+    fbSavePagamento(pag);
+  }
+  function delEntradaPag(ordemId,index){
+    if(!confirm('Excluir este pagamento?'))return;
+    let pag=data.pagamentos.find(p=>p.ordemId===ordemId);
+    const entrada=pag.historico[index];
+    pag.historico.splice(index,1);
+    pag.pago=Math.max(0,(Number(pag.pago)||0)-Number(entrada.valor));
+    fbSavePagamento(pag);
+  }
+
+  // GASTOS
+  function addGasto(){
+    const desc=document.getElementById('gastoDesc').value.trim();
+    const valor=Number(document.getElementById('gastoValor').value);
+    if(!desc||!valor){alert('Preencha descrição e valor!');return;}
+    fbSaveGasto({id:uid(),categ:document.getElementById('gastoCateg').value,desc,valor,data:document.getElementById('gastoData').value||today()});
+    document.getElementById('gastoDesc').value=''; document.getElementById('gastoValor').value='';
+  }
+  function renderGastoFiltros(){
+    const cats=[...new Set(data.gastos.map(g=>g.categ))];
+    const sel=document.getElementById('gastoFiltro'); sel.innerHTML='<option value="">Todas</option>';
+    cats.forEach(c=>sel.innerHTML+=`<option>${c}</option>`);
+    const meses=document.getElementById('gastoMes'); meses.innerHTML='<option value="">Todos os meses</option>';
+    const now=new Date();
+    for(let i=0;i<12;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const val=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;meses.innerHTML+=`<option value="${val}">${d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</option>`;}
+  }
+  function renderGastoCards(){
+    const por={};
+    data.gastos.forEach(g=>{por[g.categ]=(por[g.categ]||0)+g.valor;});
+    const total=Object.values(por).reduce((a,v)=>a+v,0);
+    const colors=['','green','red','blue','orange']; let i=0;
+    document.getElementById('gastoCards').innerHTML=`<div class="card"><div class="card-label">Total de Gastos</div><div class="card-value red">${fmt(total)}</div></div>`+Object.entries(por).map(([k,v])=>`<div class="card ${colors[i++%colors.length]}"><div class="card-label">${k}</div><div class="card-value">${fmt(v)}</div></div>`).join('');
+  }
+  function renderGastos(){
+    const filtro=document.getElementById('gastoFiltro')?.value||'';
+    const mes=document.getElementById('gastoMes')?.value||'';
+    const list=data.gastos.filter(g=>(!filtro||g.categ===filtro)&&(!mes||g.data.startsWith(mes)));
+    const tbody=document.getElementById('gastosTable');
+    if(!list.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted)">Nenhum gasto</td></tr>';return;}
+    tbody.innerHTML=list.map(g=>`<tr><td><span style="font-family:Share Tech Mono;font-size:12px">${g.data}</span></td><td><span class="badge badge-yellow">${g.categ}</span></td><td>${g.desc}</td><td style="color:var(--red);font-weight:700">${fmt(g.valor)}</td><td><button class="btn btn-danger btn-sm" onclick="delGasto('${g.id}')">🗑️</button></td></tr>`).join('');
+  }
+  function delGasto(id){if(!confirm('Excluir gasto?'))return; fbDeleteGasto(id);}
+
+  // RELATORIOS
+  function previewNota(){
+    const ordemId=document.getElementById('relOrdem').value;
+    if(!ordemId){document.getElementById('notaPreview').innerHTML='';return;}
+    document.getElementById('notaPreview').innerHTML=`<div class="section"><div class="section-title">Pré-visualização</div>${buildReceiptHTML(ordemId)}</div>`;
+  }
+  function buildReceiptHTML(ordemId){
+    const o=data.ordens.find(x=>x.id===ordemId);
+    const c=data.clientes.find(x=>x.id===o?.clienteId);
+    const car=(c?.motos||[]).find(x=>x.id===o?.motoId);
+    const servs=data.servicos.filter(s=>s.ordemId===ordemId);
+    const total=servs.reduce((a,s)=>a+Number(s.valor),0);
+    const pag=data.pagamentos.find(p=>p.ordemId===ordemId);
+    const pago=pag?Number(pag.pago||0):0;
+    const devendo=Math.max(0,total-pago);
+    const dt=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+    return `<div class="receipt">
+      <div class="receipt-header"><h1>⚙️ MECÂNICA DE MOTO</h1><p>Serviços em Motos e Motocicletas</p><p>Data de emissão: ${dt} &nbsp;|&nbsp; OS #${o?.num||'?'}</p></div>
+      <div style="margin-bottom:16px">
+        <div style="font-size:13px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Dados do Cliente</div>
+        <div class="receipt-info">
+          <div><strong>Nome:</strong> ${c?.nome||'—'}</div><div><strong>Telefone:</strong> ${c?.tel||'—'}</div>
+          <div><strong>Moto:</strong> ${car?.modelo||'—'}</div><div><strong>Placa:</strong> ${car?.placa||'—'}</div>
+          <div><strong>Ano:</strong> ${car?.ano||'—'}</div><div><strong>OS:</strong> #${o?.num||'?'} — ${o?.desc||'—'}</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Serviços Realizados</div>
+      <table class="receipt-table">
+        <thead><tr><th>Data</th><th>Serviço</th><th>Peças</th><th>Mecânico</th><th style="text-align:right">Valor</th></tr></thead>
+        <tbody>${servs.length?servs.map(s=>`<tr><td>${s.data||'—'}</td><td>${s.desc}</td><td>${s.pecas||'—'}</td><td>${s.mecanico||'—'}</td><td style="text-align:right">R$ ${Number(s.valor).toLocaleString('pt-BR',{minimumFractionDigits:2})}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:#999">Nenhum serviço</td></tr>'}</tbody>
+      </table>
+      <div class="receipt-total">
+        <div class="total-line"><span>Total dos Serviços:</span><span>R$ ${total.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
+        <div class="total-line"><span>Valor Pago:</span><span style="color:green">R$ ${pago.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
+        <div class="total-line grand"><span>SALDO DEVEDOR:</span><span style="color:${devendo>0?'red':'green'}">R$ ${devendo.toLocaleString('pt-BR',{minimumFractionDigits:2})}</span></div>
+      </div>
+      ${c?.obs?`<div style="margin-top:16px;padding:12px;background:#f5f5f5;font-size:13px"><strong>Obs:</strong> ${c.obs}</div>`:''}
+      <div class="receipt-footer"><p>Mecânica de Moto — Obrigado pela preferência!</p><p style="margin-top:4px">Esta nota não tem valor fiscal</p></div>
+    </div>`;
+  }
+  function imprimirNota(){
+    const ordemId=document.getElementById('relOrdem').value;
+    if(!ordemId){alert('Selecione uma ordem!');return;}
+    const html=buildReceiptHTML(ordemId);
+    const win=window.open('','_blank');
+    win.document.write(`<!DOCTYPE html><html><head><title>Nota OS - Mecânica de Moto</title>
+      <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+      <style>body{margin:0;padding:20px;background:#fff;font-family:Rajdhani,sans-serif}.receipt{max-width:700px;margin:0 auto;padding:40px}.receipt-header{text-align:center;border-bottom:2px solid #000;padding-bottom:16px;margin-bottom:16px}.receipt-header h1{font-family:'Bebas Neue';font-size:36px;letter-spacing:2px}.receipt-header p{font-size:16px;color:#555}.receipt-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.receipt-info div{font-size:17px}table{width:100%;border-collapse:collapse;margin-bottom:16px}th{background:#000;color:#fff;padding:10px 14px;text-align:left;font-size:15px}td{padding:10px 14px;border-bottom:1px solid #ddd;font-size:16px}.receipt-total{text-align:right;border-top:2px solid #000;padding-top:12px}.total-line{display:flex;justify-content:space-between;margin-bottom:4px;font-size:17px}.grand{font-family:'Bebas Neue';font-size:28px}.receipt-footer{text-align:center;margin-top:20px;font-size:15px;color:#777;border-top:1px solid #ddd;padding-top:12px}@media print{.pbt{display:none}}</style>
+      </head><body>${html}<br><button class="pbt" onclick="window.print()" style="display:block;margin:20px auto;padding:12px 30px;background:#000;color:#fff;border:none;font-size:16px;cursor:pointer;font-family:Rajdhani">🖨️ IMPRIMIR</button></body></html>`);
+    win.document.close();
+  }
+
+  function openModal(id){document.getElementById(id).classList.add('open');}
+  function closeModal(id){document.getElementById(id).classList.remove('open');}
+  document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+</script>
+</body>
+</html>
